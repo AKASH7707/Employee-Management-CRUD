@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <!-- font awesome cdn -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.0.1/css/all.min.css" integrity="sha512-2SwdPD6INVrV/lHTZbO2nodKhrnDdJK9/kg2XD1r9uGqPo1cUbujc+IYdlYdEErWNu69gVcYgdxlmVmzTWnetw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+</head>
+<body class="bg-dark">
+    <h1 class="text-center text-primary">Employm Management CRUD</h1>
+    <div class="d-flex justify-content-between mt-5" id="inputContainer">
+        <input id="nameInp" class="form-control mx-2" placeholder="Name" type="text">
+        <input id="desigInp" class="form-control me-2" placeholder="Designation" type="text">
+        <input id="salInp" class="form-control me-2" placeholder="Salary" type="text">
+    </div>
+    <div class="text-center" id="div">
+        <button id="addBtn" class="btn btn-large btn-outline-success mx-auto mt-5" onclick="addClick()">Add Employee</button>
+        <button id="editBtn" style="display: none;" class="btn btn-large btn-outline-warning mx-auto mt-5">Edit Employee</button>
+    </div>
+    <div class="m-5" id="table">
+    <table class="table table-hover table-bordered">
+        <thead>
+            <tr>
+                <th scope="col">#</th>
+                <th scope="col">Name</th>
+                <th scope="col">Designation</th>
+                <th scope="col">Salary</th>
+                <th scope="col">Actions</th>
+            </tr>
+        </thead>
+        <tbody id="result">
+            
+        </tbody>
+    </table>
+    </div>
+    
+</body>
+    <script>
+        const addClick = () =>{
+            let name = nameInp.value;
+            let designation = desigInp.value;
+            let salary = salInp.value;
+
+            let empObj = {name, designation, salary};
+
+            let storageArr = JSON.parse(localStorage.getItem("empDetails")) || [];
+            console.log(storageArr);
+            storageArr.push(empObj);
+            localStorage.setItem("empDetails", JSON.stringify(storageArr));
+            getData();
+
+        }
+
+        const getData = () =>{
+            let storageArr = JSON.parse(localStorage.getItem("empDetails")) || [];
+            result.innerHTML = "";
+            storageArr.length>0 && storageArr.map((eachEmp, index)=>(
+                result.innerHTML += `<tr>
+                <th scope="row">${index}</th>
+                <td>${eachEmp.name}</td>
+                <td>${eachEmp.designation}</td>
+                <td>${eachEmp.salary}</td>
+                <td>
+                    <button onclick="onEdit('${eachEmp.name}')" class="btn btn-outline-warning">
+                        <i class="fa-solid fa-pen"></i>
+                    </button>
+                    <button onclick="deleteData('${eachEmp.name}')" class="btn btn-outline-danger">
+                        <i class="fa-solid fa-trash"></i>
+                    </button>
+                </td>
+            </tr>`
+            ))
+        }
+
+        getData();
+
+        const deleteData = (currName) => {
+            let storageArr = JSON.parse(localStorage.getItem("empDetails")) || [];
+            storageArr = storageArr.filter((eachEmp) => eachEmp.name != currName);
+            localStorage.setItem("empDetails", JSON.stringify(storageArr));
+            getData();
+        };
+
+        const onEdit = (data) => {
+            let empArray = JSON.parse(localStorage.getItem("empDetails")) || [];
+            
+            let emp = empArray.find((eachEmp) => eachEmp.name == data);
+
+            nameInp.value = emp.name;
+            desigInp.value = emp.designation;
+            salInp.value = emp.salary;
+
+            addBtn.style.display = "none";
+            editBtn.style.display = "inline";
+        };
+    </script>
+</html>
